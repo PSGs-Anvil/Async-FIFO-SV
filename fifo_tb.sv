@@ -46,7 +46,7 @@ module fifo_tb;
         if (rd_en && empty) blocked_r++;
         if (dut.rd_rst) last_out = 0;
         if (take_r) begin
-            if (!expected.size()) $fatal(1,"Underflow");
+            if (expected.size() == 0) $fatal(1,"Underflow");
             last_out = expected.pop_front();
             reads++;
             if (wr_en) overlaps++;
@@ -57,7 +57,7 @@ module fifo_tb;
         if (!dut.rd_rst) begin
             if (take_r ? !$onehot(old_r ^ dut.rd_gray) : old_r !== dut.rd_gray)
                 $fatal(1,"Read pointer at %t",$time);
-            if (!expected.size() && empty !== 1) $fatal(1,"Missing empty");
+            if (expected.size() == 0 && empty !== 1) $fatal(1,"Missing empty");
         end
     end
 
@@ -79,7 +79,7 @@ module fifo_tb;
         repeat (count) begin
             @(negedge wr_clk);
             wr_en = 1;
-            data_in = $urandom;
+            data_in = 8'($urandom);
         end
         @(negedge wr_clk);
         wr_en = 0;
@@ -109,7 +109,7 @@ module fifo_tb;
                 repeat (1200) begin
                     @(negedge wr_clk);
                     wr_en = $urandom_range(99) < 75;
-                    data_in = $urandom;
+                    data_in = 8'($urandom);
                 end
                 @(negedge wr_clk);
                 wr_en = 0;
@@ -124,8 +124,8 @@ module fifo_tb;
             end
         join
         drain();
-        if (writes != reads + flushed || flushed != 5 || !blocked_r ||
-            reads < 32 || !overlaps) $fatal(1,"Incomplete run");
+        if (writes != reads + flushed || flushed != 5 || blocked_r == 0 ||
+            reads < 32 || overlaps == 0) $fatal(1,"Incomplete run");
         $display("PASS clocks=%0d/%0d writes=%0d reads=%0d flushed=%0d rejected=%0d/%0d overlap=%0d",
                  2*wh,2*rh,writes,reads,flushed,blocked_w,blocked_r,overlaps);
         $finish;
