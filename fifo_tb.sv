@@ -5,7 +5,7 @@ module fifo_tb;
     wire full, empty;
     async_fifo_8x8 dut(.*);
 
-    int wh, rh, seed, random_state;
+    int wh, rh;
     int writes, reads, blocked_w, blocked_r, flushed, overlaps;
     logic [7:0] expected[$], last_out;
     logic [3:0] old_w, old_r;
@@ -14,7 +14,6 @@ module fifo_tb;
     initial begin
         if (!$value$plusargs("WH=%d", wh)) wh = 5;
         if (!$value$plusargs("RH=%d", rh)) rh = 7;
-        if (!$value$plusargs("SEED=%d", seed)) seed = 23;
         if (wh < 1 || rh < 1) $fatal(1,"Invalid half period");
 
         fork
@@ -97,7 +96,6 @@ module fifo_tb;
 
     initial begin
         #1ps;
-        random_state = $urandom(seed);
         reset_fifo();
         push(9);
         if (writes != 8 || blocked_w != 1) $fatal(1,"Capacity");

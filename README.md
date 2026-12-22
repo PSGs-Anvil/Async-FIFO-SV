@@ -6,7 +6,7 @@ The [testbench](fifo_tb.sv) keeps a queue of accepted writes. Each accepted read
 
 ## Run
 
-With Verilator 5 and a C++ compiler, run `bash run.sh`. The script tries seeds 23, 91 and 417 for each pair of clock periods below.
+With Verilator 5 and a C++ compiler, run `bash run.sh`. The script tries seeds 23, 91 and 417 for each pair of clock periods below. [View the run logs](https://github.com/PSGs-Anvil/Async-FIFO-SV/actions).
 
 | Write / read period | What it exercises |
 | --- | --- |
@@ -17,7 +17,7 @@ With Verilator 5 and a C++ compiler, run `bash run.sh`. The script tries seeds 2
 
 Each run fills and drains the FIFO, resets with five bytes still queued, then drives 1,200 randomized cycles on each port. After the final drain, accepted writes must equal reads plus those five discarded bytes. The overlap count records accepted reads while write enable is high.
 
-For a single run in Questa, use `vlib work`, `vlog -sv async_fifo_8x8.v fifo_tb.sv` and `vsim -c fifo_tb +WH=5 +RH=7 +SEED=23 -do "run -all; quit -f"`. WH and RH are half periods in ns.
+For a single run in Questa, use `vlib work`, `vlog -sv async_fifo_8x8.v fifo_tb.sv` and `vsim -c -sv_seed 23 fifo_tb +WH=5 +RH=7 -do "run -all; quit -f"`. WH and RH are half periods in ns.
 
 ## Source and limits
 
